@@ -1,0 +1,22 @@
+from core.config import Settings
+
+
+def test_neon_database_urls_use_async_psycopg_driver() -> None:
+    settings = Settings(
+        database_url="postgresql://user:password@pooler.example.com/database",
+        database_migration_url="postgresql://user:password@direct.example.com/database",
+        _env_file=None,
+    )
+
+    assert settings.database_url is not None
+    assert settings.database_url.startswith("postgresql+psycopg://")
+    assert settings.database_migration_url is not None
+    assert settings.database_migration_url.startswith("postgresql+psycopg://")
+
+
+def test_explicit_database_driver_is_preserved() -> None:
+    database_url = "postgresql+psycopg://user:password@example.com/database"
+
+    settings = Settings(database_url=database_url, _env_file=None)
+
+    assert settings.database_url == database_url

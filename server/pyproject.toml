@@ -5,8 +5,11 @@ description = "API and background processing backend for Memriva"
 readme = "README.md"
 requires-python = ">=3.13"
 dependencies = [
+    "alembic>=1.19.1",
     "fastapi>=0.141.1",
+    "psycopg[binary,pool]>=3.3.4",
     "pydantic-settings>=2.15.0",
+    "sqlalchemy[asyncio]>=2.0.52",
     "uvicorn[standard]>=0.52.4",
 ]
 
