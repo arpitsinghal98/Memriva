@@ -3,7 +3,7 @@
 from sqlalchemy import Enum
 
 from core.database import Base
-from core.models import AuthIdentity, User, UserStatus, metadata
+from models import AuthIdentity, User, UserStatus, metadata
 
 
 def test_user_tables_are_registered() -> None:

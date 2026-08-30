@@ -9,7 +9,7 @@ from sqlalchemy.engine import Connection
 from sqlalchemy.ext.asyncio import create_async_engine
 
 from core.config import get_database_settings
-from core.models import metadata as model_metadata
+from models import metadata as model_metadata
 
 config = context.config
 

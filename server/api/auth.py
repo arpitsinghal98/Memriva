@@ -30,7 +30,7 @@ def _unauthorized() -> HTTPException:
     )
 
 
-def get_current_user(
+def get_firebase_claims(
     credentials: Annotated[
         HTTPAuthorizationCredentials | None,
         Depends(_bearer_scheme),

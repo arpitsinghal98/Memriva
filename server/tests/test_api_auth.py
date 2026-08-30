@@ -14,7 +14,7 @@ app = FastAPI()
 
 @app.get("/protected")
 def protected_endpoint(
-    current_user: Annotated[api_auth.FirebaseClaims, Depends(api_auth.get_current_user)],
+    current_user: Annotated[api_auth.FirebaseClaims, Depends(api_auth.get_firebase_claims)],
 ) -> dict[str, str]:
     """Expose a minimal protected endpoint used only by authentication tests."""
     return {"uid": str(current_user["sub"])}

@@ -12,7 +12,7 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship
 from core.database import Base
 
 if TYPE_CHECKING:
-    from core.models.user import User
+    from models.user import User
 
 
 class AuthIdentity(Base):
