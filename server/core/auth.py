@@ -2,9 +2,9 @@ from collections.abc import Mapping
 from typing import Any
 
 import firebase_admin
-from firebase_admin import App, auth
+from firebase_admin import App, auth, credentials
 
-from core.config import get_settings
+from core.config import Settings, get_settings
 
 _CLOCK_SKEW_SECONDS = 30
 _FIREBASE_APP_NAME = "memriva"
@@ -14,8 +14,39 @@ class InvalidFirebaseTokenError(Exception):
     """Raised when a Firebase ID token cannot be trusted."""
 
 
+def _create_firebase_credential(settings: Settings) -> credentials.Certificate:
+    project_id = settings.firebase_project_id
+    if not project_id:
+        raise RuntimeError("FIREBASE_PROJECT_ID is required")
+
+    client_email = settings.firebase_client_email
+    if not client_email:
+        raise RuntimeError("FIREBASE_CLIENT_EMAIL is required")
+
+    private_key_secret = settings.firebase_private_key
+    if private_key_secret is None:
+        raise RuntimeError("FIREBASE_PRIVATE_KEY is required")
+
+    private_key = private_key_secret.get_secret_value()
+    if not private_key:
+        raise RuntimeError("FIREBASE_PRIVATE_KEY is required")
+
+    service_account_info = {
+        "type": "service_account",
+        "project_id": project_id,
+        "private_key": private_key.replace("\\n", "\n"),
+        "client_email": client_email,
+        "token_uri": "https://oauth2.googleapis.com/token",
+    }
+    if settings.firebase_private_key_id:
+        service_account_info["private_key_id"] = settings.firebase_private_key_id
+
+    return credentials.Certificate(service_account_info)
+
+
 def get_firebase_app() -> App:
-    project_id = get_settings().firebase_project_id
+    settings = get_settings()
+    project_id = settings.firebase_project_id
 
     if not project_id:
         raise RuntimeError("FIREBASE_PROJECT_ID is required")
@@ -24,6 +55,7 @@ def get_firebase_app() -> App:
         firebase_app = firebase_admin.get_app(_FIREBASE_APP_NAME)
     except ValueError:
         return firebase_admin.initialize_app(
+            credential=_create_firebase_credential(settings),
             options={"projectId": project_id},
             name=_FIREBASE_APP_NAME,
         )

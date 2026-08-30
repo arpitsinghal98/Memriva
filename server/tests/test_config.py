@@ -1,3 +1,5 @@
+from pydantic import SecretStr
+
 from core.config import Settings
 
 
@@ -20,3 +22,13 @@ def test_explicit_database_driver_is_preserved() -> None:
     settings = Settings(database_url=database_url, _env_file=None)
 
     assert settings.database_url == database_url
+
+
+def test_firebase_private_key_is_stored_as_a_secret() -> None:
+    private_key = "private-key-value"
+
+    settings = Settings(firebase_private_key=private_key, _env_file=None)
+
+    assert isinstance(settings.firebase_private_key, SecretStr)
+    assert settings.firebase_private_key.get_secret_value() == private_key
+    assert private_key not in repr(settings)

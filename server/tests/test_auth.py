@@ -2,6 +2,7 @@ from types import SimpleNamespace
 
 import pytest
 from firebase_admin import auth
+from pydantic import SecretStr
 
 from core import auth as firebase_auth
 
@@ -67,8 +68,14 @@ def test_get_firebase_app_requires_project_id(monkeypatch: pytest.MonkeyPatch) -
 
 
 def test_get_firebase_app_initializes_named_app(monkeypatch: pytest.MonkeyPatch) -> None:
-    settings = SimpleNamespace(firebase_project_id="memriva-test")
+    settings = SimpleNamespace(
+        firebase_project_id="memriva-test",
+        firebase_client_email="firebase@example.com",
+        firebase_private_key_id="private-key-id",
+        firebase_private_key=SecretStr("line-one\\nline-two"),
+    )
     firebase_app = SimpleNamespace(project_id="memriva-test")
+    firebase_credential = object()
     call: dict[str, object] = {}
 
     monkeypatch.setattr(firebase_auth, "get_settings", lambda: settings)
@@ -76,15 +83,34 @@ def test_get_firebase_app_initializes_named_app(monkeypatch: pytest.MonkeyPatch)
     def app_not_initialized(name: str) -> None:
         raise ValueError(name)
 
-    def initialize_app(*, options: dict[str, str], name: str) -> object:
-        call.update(options=options, name=name)
+    def create_certificate(service_account_info: dict[str, str]) -> object:
+        call["service_account_info"] = service_account_info
+        return firebase_credential
+
+    def initialize_app(
+        credential: object,
+        *,
+        options: dict[str, str],
+        name: str,
+    ) -> object:
+        call.update(credential=credential, options=options, name=name)
         return firebase_app
 
     monkeypatch.setattr(firebase_auth.firebase_admin, "get_app", app_not_initialized)
+    monkeypatch.setattr(firebase_auth.credentials, "Certificate", create_certificate)
     monkeypatch.setattr(firebase_auth.firebase_admin, "initialize_app", initialize_app)
 
     assert firebase_auth.get_firebase_app() is firebase_app
     assert call == {
+        "service_account_info": {
+            "type": "service_account",
+            "project_id": "memriva-test",
+            "private_key_id": "private-key-id",
+            "private_key": "line-one\nline-two",
+            "client_email": "firebase@example.com",
+            "token_uri": "https://oauth2.googleapis.com/token",
+        },
+        "credential": firebase_credential,
         "options": {"projectId": "memriva-test"},
         "name": "memriva",
     }

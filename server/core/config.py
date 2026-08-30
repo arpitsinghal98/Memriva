@@ -1,6 +1,6 @@
 from functools import lru_cache
 
-from pydantic import field_validator
+from pydantic import SecretStr, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -10,6 +10,9 @@ class Settings(BaseSettings):
     environment: str = "development"
     debug: bool = False
     firebase_project_id: str | None = None
+    firebase_client_email: str | None = None
+    firebase_private_key_id: str | None = None
+    firebase_private_key: SecretStr | None = None
     database_url: str | None = None
     database_migration_url: str | None = None
 
