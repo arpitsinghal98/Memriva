@@ -5,12 +5,16 @@ from typing import Annotated, Any
 
 from fastapi import Depends, HTTPException, status
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
+from sqlalchemy.ext.asyncio import AsyncSession
 
 from core.auth import (
     FirebaseUnavailableError,
     InvalidFirebaseTokenError,
     verify_firebase_id_token,
 )
+from core.database import get_database_session
+from models import User
+from services.users import resolve_or_create_user
 
 type FirebaseClaims = Mapping[str, Any]
 
@@ -65,3 +69,31 @@ def get_firebase_claims(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
             detail="Authentication service is temporarily unavailable",
         ) from exc
+
+
+async def get_current_user(
+    claims: Annotated[FirebaseClaims, Depends(get_firebase_claims)],
+    session: Annotated[AsyncSession, Depends(get_database_session)],
+) -> User:
+    """Resolve verified Firebase claims to a permanent Memriva user.
+
+    FastAPI first runs the token-verification and database-session dependencies.
+    This final authentication boundary maps Firebase's stable issuer and subject
+    to Memriva's internal user, creating that user on their first request.
+
+    Args:
+        claims: Cryptographically verified claims from the Firebase ID token.
+        session: Request-scoped asynchronous SQLAlchemy session.
+
+    Returns:
+        The permanent Memriva user making the authenticated request.
+    """
+    return await resolve_or_create_user(
+        session,
+        issuer=claims["iss"],
+        subject=claims["sub"],
+        email=claims.get("email"),
+        email_verified=claims.get("email_verified") is True,
+        display_name=claims.get("name"),
+        avatar_url=claims.get("picture"),
+    )

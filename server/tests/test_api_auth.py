@@ -1,13 +1,18 @@
 """Verify HTTP bearer-token handling at the FastAPI dependency boundary."""
 
+import asyncio
 from typing import Annotated
+from unittest.mock import AsyncMock
+from uuid import uuid7
 
 import pytest
 from fastapi import Depends, FastAPI
 from fastapi.testclient import TestClient
+from sqlalchemy.ext.asyncio import AsyncSession
 
 from api import auth as api_auth
 from core.auth import FirebaseUnavailableError, InvalidFirebaseTokenError
+from models import User
 
 app = FastAPI()
 
@@ -83,3 +88,61 @@ def test_firebase_unavailability_returns_service_unavailable(
 
     assert response.status_code == 503
     assert response.json() == {"detail": "Authentication service is temporarily unavailable"}
+
+
+def test_get_current_user_resolves_verified_firebase_profile(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Map verified Firebase identity and profile claims to a Memriva user."""
+    expected_user = User(id=uuid7())
+    resolve_user = AsyncMock(return_value=expected_user)
+    monkeypatch.setattr(api_auth, "resolve_or_create_user", resolve_user)
+    session = AsyncMock(spec=AsyncSession)
+    claims = {
+        "iss": "https://securetoken.google.com/memriva-dev",
+        "sub": "firebase-user-id",
+        "email": "person@example.com",
+        "email_verified": True,
+        "name": "Memriva User",
+        "picture": "https://example.com/avatar.png",
+    }
+
+    user = asyncio.run(api_auth.get_current_user(claims, session))
+
+    assert user is expected_user
+    resolve_user.assert_awaited_once_with(
+        session,
+        issuer="https://securetoken.google.com/memriva-dev",
+        subject="firebase-user-id",
+        email="person@example.com",
+        email_verified=True,
+        display_name="Memriva User",
+        avatar_url="https://example.com/avatar.png",
+    )
+
+
+def test_get_current_user_accepts_missing_optional_profile_claims(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Resolve identities that do not expose email or profile information."""
+    expected_user = User(id=uuid7())
+    resolve_user = AsyncMock(return_value=expected_user)
+    monkeypatch.setattr(api_auth, "resolve_or_create_user", resolve_user)
+    session = AsyncMock(spec=AsyncSession)
+    claims = {
+        "iss": "https://securetoken.google.com/memriva-dev",
+        "sub": "firebase-user-id",
+    }
+
+    user = asyncio.run(api_auth.get_current_user(claims, session))
+
+    assert user is expected_user
+    resolve_user.assert_awaited_once_with(
+        session,
+        issuer="https://securetoken.google.com/memriva-dev",
+        subject="firebase-user-id",
+        email=None,
+        email_verified=False,
+        display_name=None,
+        avatar_url=None,
+    )
