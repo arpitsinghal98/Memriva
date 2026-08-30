@@ -9,14 +9,14 @@ from sqlalchemy.engine import Connection
 from sqlalchemy.ext.asyncio import create_async_engine
 
 from core.config import get_database_settings
-from core.database import Base
+from core.models import metadata as model_metadata
 
 config = context.config
 
 if config.config_file_name is not None:
     fileConfig(config.config_file_name)
 
-target_metadata = Base.metadata
+target_metadata = model_metadata
 
 
 def require_migration_database_url() -> str:

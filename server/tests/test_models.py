@@ -3,13 +3,14 @@
 from sqlalchemy import Enum
 
 from core.database import Base
-from core.models import AuthIdentity, User, UserStatus
+from core.models import AuthIdentity, User, UserStatus, metadata
 
 
 def test_user_tables_are_registered() -> None:
     """Register both identity tables on the shared migration metadata."""
-    assert User.__table__ is Base.metadata.tables["users"]
-    assert AuthIdentity.__table__ is Base.metadata.tables["auth_identities"]
+    assert metadata is Base.metadata
+    assert User.__table__ is metadata.tables["users"]
+    assert AuthIdentity.__table__ is metadata.tables["auth_identities"]
 
 
 def test_user_ids_are_uuidv7() -> None:
