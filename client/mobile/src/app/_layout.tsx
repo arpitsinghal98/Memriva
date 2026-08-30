@@ -1,18 +1,13 @@
-import { DarkTheme, DefaultTheme, ThemeProvider } from 'expo-router';
-import * as SplashScreen from 'expo-splash-screen';
-import { useColorScheme } from 'react-native';
+import { Stack } from 'expo-router';
+import type { ReactElement } from 'react';
 
-import { AnimatedSplashOverlay } from '@/components/animated-icon';
-import AppTabs from '@/components/app-tabs';
-
-SplashScreen.preventAutoHideAsync();
-
-export default function TabLayout() {
-  const colorScheme = useColorScheme();
-  return (
-    <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
-      <AnimatedSplashOverlay />
-      <AppTabs />
-    </ThemeProvider>
-  );
+/**
+ * Defines the root navigation container for the Memriva mobile application.
+ *
+ * Feature routes will be added under `src/app` as they are implemented.
+ *
+ * @returns The root Expo Router stack.
+ */
+export default function RootLayout(): ReactElement {
+  return <Stack screenOptions={{ headerShown: false }} />;
 }
