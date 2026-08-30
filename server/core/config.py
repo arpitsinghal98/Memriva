@@ -9,6 +9,7 @@ class Settings(BaseSettings):
     app_version: str = "0.1.0"
     environment: str = "development"
     debug: bool = False
+    firebase_project_id: str | None = None
     database_url: str | None = None
     database_migration_url: str | None = None
 
