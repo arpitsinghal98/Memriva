@@ -59,6 +59,21 @@ def test_verify_firebase_id_token_rejects_invalid_token(
         firebase_auth.verify_firebase_id_token("bad-token")
 
 
+def test_verify_firebase_id_token_reports_certificate_service_failure(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(firebase_auth, "get_firebase_app", object)
+
+    def fail_to_fetch_certificates(*args: object, **kwargs: object) -> None:
+        cause = RuntimeError("public certificate endpoint unavailable")
+        raise auth.CertificateFetchError("certificate service unavailable", cause)
+
+    monkeypatch.setattr(auth, "verify_id_token", fail_to_fetch_certificates)
+
+    with pytest.raises(firebase_auth.FirebaseUnavailableError):
+        firebase_auth.verify_firebase_id_token("firebase-token")
+
+
 def test_get_firebase_app_requires_project_id(monkeypatch: pytest.MonkeyPatch) -> None:
     settings = SimpleNamespace(project_id=None)
     monkeypatch.setattr(firebase_auth, "get_firebase_settings", lambda: settings)

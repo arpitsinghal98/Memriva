@@ -14,6 +14,10 @@ class InvalidFirebaseTokenError(Exception):
     """Raised when a Firebase ID token cannot be trusted."""
 
 
+class FirebaseUnavailableError(Exception):
+    """Raised when Firebase cannot verify tokens temporarily."""
+
+
 def _create_firebase_credential(settings: FirebaseSettings) -> credentials.Certificate:
     project_id = settings.project_id
     if not project_id:
@@ -80,5 +84,7 @@ def verify_firebase_id_token(
             check_revoked=check_revoked,
             clock_skew_seconds=_CLOCK_SKEW_SECONDS,
         )
+    except auth.CertificateFetchError as exc:
+        raise FirebaseUnavailableError("Firebase token verification is unavailable") from exc
     except (auth.InvalidIdTokenError, auth.UserDisabledError, ValueError) as exc:
         raise InvalidFirebaseTokenError("Invalid Firebase ID token") from exc
