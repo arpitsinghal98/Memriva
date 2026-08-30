@@ -10,7 +10,7 @@ from sqlalchemy.ext.asyncio import (
 )
 from sqlalchemy.orm import DeclarativeBase
 
-from core.config import get_settings
+from core.config import get_database_settings
 
 NAMING_CONVENTION = {
     "ix": "ix_%(column_0_label)s",
@@ -26,7 +26,7 @@ class Base(DeclarativeBase):
 
 
 def require_database_url() -> str:
-    database_url = get_settings().database_url
+    database_url = get_database_settings().url
     if not database_url:
         raise RuntimeError("DATABASE_URL is required for database access")
     return database_url

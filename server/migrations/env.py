@@ -6,7 +6,7 @@ from sqlalchemy import pool
 from sqlalchemy.engine import Connection
 from sqlalchemy.ext.asyncio import create_async_engine
 
-from core.config import get_settings
+from core.config import get_database_settings
 from core.database import Base
 
 # this is the Alembic Config object, which provides
@@ -22,7 +22,7 @@ target_metadata = Base.metadata
 
 
 def require_migration_database_url() -> str:
-    database_url = get_settings().database_migration_url
+    database_url = get_database_settings().migration_url
     if not database_url:
         raise RuntimeError("DATABASE_MIGRATION_URL is required to run migrations")
     return database_url

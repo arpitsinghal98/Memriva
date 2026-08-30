@@ -60,8 +60,8 @@ def test_verify_firebase_id_token_rejects_invalid_token(
 
 
 def test_get_firebase_app_requires_project_id(monkeypatch: pytest.MonkeyPatch) -> None:
-    settings = SimpleNamespace(firebase_project_id=None)
-    monkeypatch.setattr(firebase_auth, "get_settings", lambda: settings)
+    settings = SimpleNamespace(project_id=None)
+    monkeypatch.setattr(firebase_auth, "get_firebase_settings", lambda: settings)
 
     with pytest.raises(RuntimeError, match="FIREBASE_PROJECT_ID is required"):
         firebase_auth.get_firebase_app()
@@ -69,16 +69,16 @@ def test_get_firebase_app_requires_project_id(monkeypatch: pytest.MonkeyPatch) -
 
 def test_get_firebase_app_initializes_named_app(monkeypatch: pytest.MonkeyPatch) -> None:
     settings = SimpleNamespace(
-        firebase_project_id="memriva-test",
-        firebase_client_email="firebase@example.com",
-        firebase_private_key_id="private-key-id",
-        firebase_private_key=SecretStr("line-one\\nline-two"),
+        project_id="memriva-test",
+        client_email="firebase@example.com",
+        private_key_id="private-key-id",
+        private_key=SecretStr("line-one\\nline-two"),
     )
     firebase_app = SimpleNamespace(project_id="memriva-test")
     firebase_credential = object()
     call: dict[str, object] = {}
 
-    monkeypatch.setattr(firebase_auth, "get_settings", lambda: settings)
+    monkeypatch.setattr(firebase_auth, "get_firebase_settings", lambda: settings)
 
     def app_not_initialized(name: str) -> None:
         raise ValueError(name)

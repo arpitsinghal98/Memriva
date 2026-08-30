@@ -1,12 +1,12 @@
 from fastapi import FastAPI
 
-from core.config import get_settings
+from core.config import get_app_settings
 
-settings = get_settings()
+settings = get_app_settings()
 
 app = FastAPI(
-    title=settings.app_name,
-    version=settings.app_version,
+    title=settings.name,
+    version=settings.version,
     debug=settings.debug,
 )
 
