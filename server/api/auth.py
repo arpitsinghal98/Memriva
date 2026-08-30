@@ -1,10 +1,10 @@
 """Translate Firebase bearer tokens into authenticated FastAPI requests."""
 
-from collections.abc import Mapping
-from typing import Annotated, Any
+from typing import Annotated
 
 from fastapi import Depends, HTTPException, status
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
+from pydantic import BaseModel, ConfigDict, EmailStr, Field, ValidationError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from core.auth import (
@@ -16,7 +16,36 @@ from core.database import get_database_session
 from models import User
 from services.users import resolve_or_create_user
 
-type FirebaseClaims = Mapping[str, Any]
+
+class FirebaseClaims(BaseModel):
+    """Represent the verified Firebase claims required by Memriva.
+
+    Pydantic validates the external token payload at the API boundary so the
+    rest of the application receives named, strictly typed values rather than an
+    unstructured mapping. Unknown Firebase claims are intentionally ignored.
+
+    Attributes:
+        issuer: Firebase project authority from the standard ``iss`` claim.
+        subject: Stable Firebase user identifier from the standard ``sub`` claim.
+        email: Required, validated email used by the Memriva account.
+        email_verified: Whether Firebase verified the email address.
+        display_name: Optional profile name from Firebase's ``name`` claim.
+        avatar_url: Optional profile image from Firebase's ``picture`` claim.
+    """
+
+    model_config = ConfigDict(extra="ignore", strict=True)
+
+    issuer: str = Field(validation_alias="iss", min_length=1, max_length=255)
+    subject: str = Field(validation_alias="sub", min_length=1, max_length=128)
+    email: EmailStr
+    email_verified: bool
+    display_name: str | None = Field(
+        default=None,
+        validation_alias="name",
+        max_length=200,
+    )
+    avatar_url: str | None = Field(default=None, validation_alias="picture")
+
 
 _bearer_scheme = HTTPBearer(auto_error=False)
 
@@ -61,8 +90,11 @@ def get_firebase_claims(
         raise _unauthorized()
 
     try:
-        return verify_firebase_id_token(credentials.credentials)
+        decoded_claims = verify_firebase_id_token(credentials.credentials)
+        return FirebaseClaims.model_validate(decoded_claims)
     except InvalidFirebaseTokenError as exc:
+        raise _unauthorized() from exc
+    except ValidationError as exc:
         raise _unauthorized() from exc
     except FirebaseUnavailableError as exc:
         raise HTTPException(
@@ -90,10 +122,10 @@ async def get_current_user(
     """
     return await resolve_or_create_user(
         session,
-        issuer=claims["iss"],
-        subject=claims["sub"],
-        email=claims.get("email"),
-        email_verified=claims.get("email_verified") is True,
-        display_name=claims.get("name"),
-        avatar_url=claims.get("picture"),
+        issuer=claims.issuer,
+        subject=claims.subject,
+        email=claims.email,
+        email_verified=claims.email_verified,
+        display_name=claims.display_name,
+        avatar_url=claims.avatar_url,
     )

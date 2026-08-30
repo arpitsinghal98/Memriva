@@ -44,7 +44,7 @@ def test_resolve_or_create_user_returns_existing_user(
     create_user: AsyncMock,
 ) -> None:
     """Return a linked user without starting a write transaction."""
-    existing_user = User(id=uuid7())
+    existing_user = User(id=uuid7(), email="person@example.com")
     find_user.return_value = existing_user
     session = AsyncMock(spec=AsyncSession)
 
@@ -64,7 +64,7 @@ def test_resolve_or_create_user_commits_new_user(
     create_user: AsyncMock,
 ) -> None:
     """Commit the user and identity created for a first login."""
-    created_user = User(id=uuid7())
+    created_user = User(id=uuid7(), email="person@example.com")
     find_user.return_value = None
     create_user.return_value = created_user
     session = AsyncMock(spec=AsyncSession)
@@ -92,7 +92,7 @@ def test_resolve_or_create_user_recovers_from_concurrent_creation(
     create_user: AsyncMock,
 ) -> None:
     """Return the winning request's user after an identity conflict."""
-    concurrently_created_user = User(id=uuid7())
+    concurrently_created_user = User(id=uuid7(), email="person@example.com")
     find_user.side_effect = [None, concurrently_created_user]
     create_user.side_effect = IntegrityError("INSERT", {}, Exception("duplicate identity"))
     session = AsyncMock(spec=AsyncSession)

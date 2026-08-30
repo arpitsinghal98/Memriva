@@ -10,7 +10,7 @@ async def create_user_with_identity(
     session: AsyncSession,
     issuer: str,
     subject: str,
-    email: str | None,
+    email: str,
     email_verified: bool,
     display_name: str | None,
     avatar_url: str | None,
@@ -26,7 +26,7 @@ async def create_user_with_identity(
         session: Open asynchronous SQLAlchemy session used for the inserts.
         issuer: Trusted authority that issued the external identity.
         subject: User identifier that is unique within the issuer.
-        email: Current contact email reported by the authentication provider.
+        email: Required contact email reported by the authentication provider.
         email_verified: Whether the provider has verified the email.
         display_name: Optional name reported by the authentication provider.
         avatar_url: Optional profile-image URL reported by the provider.

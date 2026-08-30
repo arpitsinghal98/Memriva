@@ -11,7 +11,7 @@ async def resolve_or_create_user(
     session: AsyncSession,
     issuer: str,
     subject: str,
-    email: str | None,
+    email: str,
     email_verified: bool,
     display_name: str | None,
     avatar_url: str | None,
@@ -28,7 +28,7 @@ async def resolve_or_create_user(
         session: Open asynchronous SQLAlchemy session for the operation.
         issuer: Trusted authority from the verified token's ``iss`` claim.
         subject: External user identifier from the verified token's ``sub`` claim.
-        email: Current contact email reported by the authentication provider.
+        email: Required contact email reported by the authentication provider.
         email_verified: Whether the provider has verified the email.
         display_name: Optional name reported by the authentication provider.
         avatar_url: Optional profile-image URL reported by the provider.

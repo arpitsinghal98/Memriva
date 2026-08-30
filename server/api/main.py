@@ -2,6 +2,7 @@
 
 from fastapi import FastAPI
 
+from api.routes.v1.account import router as account_router
 from core.config import get_app_settings
 
 settings = get_app_settings()
@@ -11,6 +12,8 @@ app = FastAPI(
     version=settings.version,
     debug=settings.debug,
 )
+
+app.include_router(account_router, prefix="/api/v1")
 
 
 @app.get("/health/live")

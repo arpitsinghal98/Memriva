@@ -33,8 +33,8 @@ class User(Base):
 
     Attributes:
         id: Time-ordered UUIDv7 used as the internal account identifier.
-        email: Current contact-email snapshot from Firebase. It is nullable and
-            deliberately not unique because email is mutable and is not identity.
+        email: Required contact-email snapshot from Firebase. It is deliberately
+            not unique because email is mutable and is not identity.
         email_verified: Whether Firebase verified the current email snapshot.
         display_name: Optional name displayed in the Memriva interface.
         avatar_url: Optional profile-image location supplied by the user or login
@@ -53,7 +53,7 @@ class User(Base):
         primary_key=True,
         default=uuid7,
     )
-    email: Mapped[str | None] = mapped_column(String(320))
+    email: Mapped[str] = mapped_column(String(320), nullable=False)
     email_verified: Mapped[bool] = mapped_column(
         Boolean,
         nullable=False,

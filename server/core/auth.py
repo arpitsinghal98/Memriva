@@ -88,11 +88,14 @@ def get_firebase_app() -> App:
     try:
         firebase_app = firebase_admin.get_app(_FIREBASE_APP_NAME)
     except ValueError:
-        return firebase_admin.initialize_app(
+        firebase_app = firebase_admin.initialize_app(
             credential=_create_firebase_credential(settings),
             options={"projectId": project_id},
             name=_FIREBASE_APP_NAME,
         )
+
+    if not isinstance(firebase_app, App):
+        raise RuntimeError("Firebase Admin returned an unexpected application type")
 
     if firebase_app.project_id != project_id:
         raise RuntimeError("The Firebase app is initialized for a different project")

@@ -1,6 +1,6 @@
 """Verify user and authentication-identity SQLAlchemy metadata."""
 
-from sqlalchemy import Enum
+from sqlalchemy import Enum, inspect
 
 from core.database import Base
 from models import AuthIdentity, User, UserStatus, metadata
@@ -21,6 +21,11 @@ def test_user_ids_are_uuidv7() -> None:
     assert id_default.arg(None).version == 7
 
 
+def test_user_email_is_required() -> None:
+    """Prevent permanent Memriva accounts from storing a null email."""
+    assert User.__table__.c.email.nullable is False
+
+
 def test_user_status_values_are_constrained() -> None:
     """Restrict persisted user status values to supported application states."""
     status_type = User.__table__.c.status.type
@@ -31,7 +36,7 @@ def test_user_status_values_are_constrained() -> None:
 
 def test_auth_identity_uses_issuer_and_subject_as_its_identity() -> None:
     """Uniquely identify external accounts by their issuer and subject pair."""
-    primary_key_columns = [column.name for column in AuthIdentity.__table__.primary_key.columns]
+    primary_key_columns = [column.name for column in inspect(AuthIdentity).primary_key]
 
     assert primary_key_columns == ["issuer", "subject"]
 

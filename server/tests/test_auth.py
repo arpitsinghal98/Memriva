@@ -1,9 +1,10 @@
 """Verify Firebase Admin initialization and ID-token error translation."""
 
 from types import SimpleNamespace
+from unittest.mock import Mock
 
 import pytest
-from firebase_admin import auth
+from firebase_admin import App, auth
 from pydantic import SecretStr
 
 from core import auth as firebase_auth
@@ -96,7 +97,8 @@ def test_get_firebase_app_initializes_named_app(monkeypatch: pytest.MonkeyPatch)
         private_key_id="private-key-id",
         private_key=SecretStr("line-one\\nline-two"),
     )
-    firebase_app = SimpleNamespace(project_id="memriva-test")
+    firebase_app = Mock(spec=App)
+    firebase_app.project_id = "memriva-test"
     firebase_credential = object()
     call: dict[str, object] = {}
 

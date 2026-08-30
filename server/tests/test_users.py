@@ -59,7 +59,7 @@ def test_create_user_with_identity_adds_both_records_without_committing() -> Non
 
 def test_find_user_by_identity_returns_linked_user() -> None:
     """Return the user selected by the issuer and subject join."""
-    expected_user = User(id=uuid7())
+    expected_user = User(id=uuid7(), email="person@example.com")
     session = AsyncMock(spec=AsyncSession)
     session.execute.return_value = _ScalarResult(expected_user)
 
