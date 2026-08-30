@@ -1,3 +1,5 @@
+"""Map verified external authentication identities to permanent Memriva users."""
+
 from __future__ import annotations
 
 from datetime import datetime
@@ -14,6 +16,21 @@ if TYPE_CHECKING:
 
 
 class AuthIdentity(Base):
+    """Connect one external issuer and subject to a Memriva account.
+
+    For Firebase, ``issuer`` is the verified token's ``iss`` claim and includes
+    the Firebase project ID; ``subject`` is the ``sub`` claim containing the
+    Firebase UID. Google, Apple, Microsoft, and password logins linked by Firebase
+    share that same Firebase UID and therefore resolve to one row.
+
+    Attributes:
+        issuer: Trusted authority that issued the external identity.
+        subject: User identifier that is unique within the issuer.
+        user_id: Permanent Memriva user authenticated by this identity.
+        created_at: Time at which the external identity was linked to Memriva.
+        user: SQLAlchemy relationship to the owning Memriva account.
+    """
+
     __tablename__ = "auth_identities"
 
     issuer: Mapped[str] = mapped_column(String(255), primary_key=True)

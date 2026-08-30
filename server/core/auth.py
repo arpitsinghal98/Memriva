@@ -1,3 +1,5 @@
+"""Initialize Firebase Admin and verify client-issued Firebase ID tokens."""
+
 from collections.abc import Mapping
 from typing import Any
 
@@ -19,6 +21,21 @@ class FirebaseUnavailableError(Exception):
 
 
 def _create_firebase_credential(settings: FirebaseSettings) -> credentials.Certificate:
+    """Build a Firebase certificate from environment-backed settings.
+
+    Private key newlines are commonly escaped inside environment variables. They
+    are restored before the service-account mapping is passed to Firebase's
+    supported ``Certificate`` constructor.
+
+    Args:
+        settings: Validated Firebase project and service-account configuration.
+
+    Returns:
+        A Firebase Admin certificate suitable for application initialization.
+
+    Raises:
+        RuntimeError: If the project ID, client email, or private key is missing.
+    """
     project_id = settings.project_id
     if not project_id:
         raise RuntimeError("FIREBASE_PROJECT_ID is required")
@@ -49,6 +66,19 @@ def _create_firebase_credential(settings: FirebaseSettings) -> credentials.Certi
 
 
 def get_firebase_app() -> App:
+    """Return the process-wide Firebase Admin application.
+
+    The named application avoids collisions with other Firebase applications in
+    the same Python process. A cached Firebase application is accepted only when
+    it belongs to the currently configured project.
+
+    Returns:
+        The initialized Firebase Admin application for Memriva.
+
+    Raises:
+        RuntimeError: If configuration is incomplete or an existing named app is
+            connected to a different Firebase project.
+    """
     settings = get_firebase_settings()
     project_id = settings.project_id
 
@@ -75,6 +105,24 @@ def verify_firebase_id_token(
     *,
     check_revoked: bool = False,
 ) -> Mapping[str, Any]:
+    """Verify a Firebase ID token with the official Admin SDK.
+
+    Args:
+        token: Raw Firebase ID token received from the client's bearer header.
+        check_revoked: Whether Firebase should also check server-side revocation.
+            Revocation checks are disabled by default because they require an
+            additional network request per verification.
+
+    Returns:
+        Cryptographically verified Firebase claims, including ``sub`` and ``iss``.
+
+    Raises:
+        InvalidFirebaseTokenError: If the token is malformed, expired, disabled,
+            or otherwise cannot be trusted.
+        FirebaseUnavailableError: If Firebase's public certificate service cannot
+            be reached temporarily.
+        RuntimeError: If Firebase Admin has not been configured correctly.
+    """
     firebase_app = get_firebase_app()
 
     try:

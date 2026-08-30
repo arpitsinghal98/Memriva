@@ -1,3 +1,5 @@
+"""Translate Firebase bearer tokens into authenticated FastAPI requests."""
+
 from collections.abc import Mapping
 from typing import Annotated, Any
 
@@ -16,6 +18,11 @@ _bearer_scheme = HTTPBearer(auto_error=False)
 
 
 def _unauthorized() -> HTTPException:
+    """Build the standard unauthorized response used by protected endpoints.
+
+    Returns:
+        An HTTP 401 exception with the Bearer authentication challenge.
+    """
     return HTTPException(
         status_code=status.HTTP_401_UNAUTHORIZED,
         detail="Could not validate authentication credentials",
@@ -29,8 +36,23 @@ def get_current_user(
         Depends(_bearer_scheme),
     ],
 ) -> FirebaseClaims:
-    """Return verified Firebase claims for an authenticated request."""
+    """Authenticate a request and return its verified Firebase claims.
 
+    FastAPI runs this function only on routes that declare it with ``Depends``.
+    The function validates the bearer token through the Firebase Admin SDK and
+    never trusts identity fields sent separately by the client.
+
+    Args:
+        credentials: Bearer credentials extracted from the Authorization header.
+
+    Returns:
+        Verified token claims. The ``sub`` claim is the Firebase user ID and the
+        ``iss`` claim identifies the Firebase project that issued the token.
+
+    Raises:
+        HTTPException: With status 401 when credentials are missing or invalid,
+            or status 503 when Firebase verification is temporarily unavailable.
+    """
     if credentials is None:
         raise _unauthorized()
 

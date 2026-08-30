@@ -1,3 +1,5 @@
+"""Verify Firebase Admin initialization and ID-token error translation."""
+
 from types import SimpleNamespace
 
 import pytest
@@ -8,6 +10,7 @@ from core import auth as firebase_auth
 
 
 def test_verify_firebase_id_token_uses_admin_sdk(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Delegate token verification and revocation options to Firebase Admin."""
     firebase_app = object()
     claims = {"sub": "firebase-user-id", "email": "user@example.com"}
     call: dict[str, object] = {}
@@ -48,6 +51,7 @@ def test_verify_firebase_id_token_uses_admin_sdk(monkeypatch: pytest.MonkeyPatch
 def test_verify_firebase_id_token_rejects_invalid_token(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
+    """Translate malformed token failures into the domain authentication error."""
     monkeypatch.setattr(firebase_auth, "get_firebase_app", object)
 
     def reject_token(*args: object, **kwargs: object) -> None:
@@ -62,6 +66,7 @@ def test_verify_firebase_id_token_rejects_invalid_token(
 def test_verify_firebase_id_token_reports_certificate_service_failure(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
+    """Distinguish Firebase certificate outages from invalid user credentials."""
     monkeypatch.setattr(firebase_auth, "get_firebase_app", object)
 
     def fail_to_fetch_certificates(*args: object, **kwargs: object) -> None:
@@ -75,6 +80,7 @@ def test_verify_firebase_id_token_reports_certificate_service_failure(
 
 
 def test_get_firebase_app_requires_project_id(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Refuse Firebase initialization without a configured project ID."""
     settings = SimpleNamespace(project_id=None)
     monkeypatch.setattr(firebase_auth, "get_firebase_settings", lambda: settings)
 
@@ -83,6 +89,7 @@ def test_get_firebase_app_requires_project_id(monkeypatch: pytest.MonkeyPatch) -
 
 
 def test_get_firebase_app_initializes_named_app(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Initialize a named Firebase application from environment-backed values."""
     settings = SimpleNamespace(
         project_id="memriva-test",
         client_email="firebase@example.com",

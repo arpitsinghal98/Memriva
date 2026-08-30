@@ -1,3 +1,5 @@
+"""Define Memriva users independently from external authentication accounts."""
+
 from __future__ import annotations
 
 from datetime import datetime
@@ -15,11 +17,35 @@ if TYPE_CHECKING:
 
 
 class UserStatus(StrEnum):
+    """Represent whether a Memriva account may use protected application features."""
+
     ACTIVE = "active"
     SUSPENDED = "suspended"
 
 
 class User(Base):
+    """Represent a permanent Memriva account.
+
+    This internal account remains stable if a user links another login method or
+    Memriva replaces Firebase in the future. Domain tables such as notes,
+    subscriptions, and transcriptions must reference ``User.id`` rather than an
+    email address or Firebase UID.
+
+    Attributes:
+        id: Time-ordered UUIDv7 used as the internal account identifier.
+        email: Current contact-email snapshot from Firebase. It is nullable and
+            deliberately not unique because email is mutable and is not identity.
+        email_verified: Whether Firebase verified the current email snapshot.
+        display_name: Optional name displayed in the Memriva interface.
+        avatar_url: Optional profile-image location supplied by the user or login
+            provider.
+        status: Application-level access state independent of Firebase's state.
+        created_at: Time at which the Memriva account was created.
+        updated_at: Time at which mutable account data was last changed through
+            SQLAlchemy.
+        auth_identities: External identities that can authenticate as this user.
+    """
+
     __tablename__ = "users"
 
     id: Mapped[UUID] = mapped_column(

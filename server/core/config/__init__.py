@@ -1,3 +1,5 @@
+"""Expose typed, environment-backed settings grouped by responsibility."""
+
 from core.config.app import AppSettings, get_app_settings
 from core.config.database import DatabaseSettings, get_database_settings
 from core.config.firebase import FirebaseSettings, get_firebase_settings

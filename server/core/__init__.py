@@ -1,1 +1,1 @@
-"""Shared server infrastructure."""
+"""Shared authentication, configuration, database, and model infrastructure."""
