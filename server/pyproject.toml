@@ -3,7 +3,7 @@ name = "memriva-server"
 version = "0.1.0"
 description = "API and background processing backend for Memriva"
 readme = "README.md"
-requires-python = ">=3.13"
+requires-python = ">=3.14"
 dependencies = [
     "alembic>=1.19.1",
     "fastapi>=0.141.1",
