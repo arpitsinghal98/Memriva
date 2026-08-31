@@ -1,22 +1,29 @@
 import { Stack } from 'expo-router';
 import type { ReactElement } from 'react';
+import { useColorScheme } from 'react-native';
+import { TamaguiProvider } from 'tamagui';
 
 import { AuthProvider, useAuth } from '@/auth/auth-provider';
 import { AuthSplashController } from '@/auth/auth-splash-controller';
+import { tamaguiConfig } from '../../tamagui.config';
 
 /**
  * Defines the root navigation container for the Memriva mobile application.
  *
  * Feature routes will be added under `src/app` as they are implemented.
  *
- * @returns The root Expo Router stack with application-wide providers.
+ * @returns The themed root Expo Router stack with application-wide providers.
  */
 export default function RootLayout(): ReactElement {
+  const colorScheme = useColorScheme();
+
   return (
-    <AuthProvider>
-      <AuthSplashController />
-      <RootNavigator />
-    </AuthProvider>
+    <TamaguiProvider config={tamaguiConfig} defaultTheme={colorScheme ?? 'light'}>
+      <AuthProvider>
+        <AuthSplashController />
+        <RootNavigator />
+      </AuthProvider>
+    </TamaguiProvider>
   );
 }
 

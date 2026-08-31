@@ -1,5 +1,7 @@
 import type { ReactElement } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { H1, YStack } from 'tamagui';
 
 /**
  * Provides the entry screen for users without an authenticated Firebase session.
@@ -12,16 +14,18 @@ import { StyleSheet, Text, View } from 'react-native';
  */
 export function SignInScreen(): ReactElement {
   return (
-    <View style={styles.container}>
-      <Text>Sign in to Memriva</Text>
-    </View>
+    <YStack bg="$background" flex={1}>
+      <SafeAreaView style={styles.container}>
+        <YStack flex={1} items="center" justify="center" p="$6">
+          <H1 text="center">Sign in to Memriva</H1>
+        </YStack>
+      </SafeAreaView>
+    </YStack>
   );
 }
 
 const styles = StyleSheet.create({
   container: {
-    alignItems: 'center',
     flex: 1,
-    justifyContent: 'center',
   },
 });
