@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" role="img" aria-labelledby="title desc">
+  <title id="title">Memriva premium Memory Vault logo</title>
+  <desc id="desc">A refined layered portal protecting a central remembered point.</desc>
+  <defs>
+    <radialGradient id="parchment" cx="50%" cy="43%" r="72%">
+      <stop offset="0" stop-color="#F5EDE1" />
+      <stop offset="1" stop-color="#E8D8C5" />
+    </radialGradient>
+    <linearGradient id="espresso" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#211E1B" />
+      <stop offset="1" stop-color="#3A302A" />
+    </linearGradient>
+  </defs>
+
+  <rect width="1024" height="1024" fill="url(#parchment)" />
+
+  <g transform="translate(0 56)">
+    <path
+      d="M218 746V442c0-166 130-278 294-278s294 112 294 278v304"
+      fill="none"
+      stroke="url(#espresso)"
+      stroke-linecap="round"
+      stroke-width="64"
+    />
+    <path
+      d="M342 746V462c0-103 76-174 170-174s170 71 170 174v284"
+      fill="none"
+      stroke="#6E5B4D"
+      stroke-linecap="round"
+      stroke-width="42"
+    />
+    <path
+      d="M438 746V484c0-48 32-82 74-82s74 34 74 82v262"
+      fill="none"
+      stroke="#A45D46"
+      stroke-linecap="round"
+      stroke-width="32"
+    />
+
+    <circle cx="512" cy="522" r="27" fill="#F5EDE1" />
+    <path d="M512 549v92" fill="none" stroke="#F5EDE1" stroke-linecap="round" stroke-width="18" />
+  </g>
+</svg>
