@@ -35,11 +35,11 @@ function RootNavigator(): ReactElement {
   return (
     <Stack screenOptions={{ headerShown: false }}>
       <Stack.Protected guard={status === 'authenticated'}>
-        <Stack.Screen name="(authenticated)" />
+        <Stack.Screen name="index" />
       </Stack.Protected>
 
       <Stack.Protected guard={status === 'unauthenticated'}>
-        <Stack.Screen name="(unauthenticated)" />
+        <Stack.Screen name="auth" />
       </Stack.Protected>
     </Stack>
   );
