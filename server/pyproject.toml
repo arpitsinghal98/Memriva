@@ -11,7 +11,11 @@ dependencies = [
 
 [dependency-groups]
 dev = [
+    "httpx2>=2.13.0",
     "pytest>=9.1.1",
     "ruff>=0.16.8",
     "ty>=0.0.82",
 ]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
