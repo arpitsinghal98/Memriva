@@ -15,6 +15,7 @@ class Settings(BaseSettings):
         extra="ignore",
     )
 
+    database_url: str = Field(validation_alias="DATABASE_URL")
     firebase_project_id: str = Field(validation_alias="FIREBASE_PROJECT_ID")
     firebase_client_email: str = Field(validation_alias="FIREBASE_CLIENT_EMAIL")
     firebase_private_key: SecretStr = Field(validation_alias="FIREBASE_PRIVATE_KEY")
