@@ -23,4 +23,8 @@ def get_firebase_app() -> App:
         }
     )
 
-    return firebase_admin.initialize_app(credential)
+    app = firebase_admin.initialize_app(credential)
+    if not isinstance(app, App):
+        raise TypeError("Firebase Admin returned an unexpected application type.")
+
+    return app
