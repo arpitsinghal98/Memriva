@@ -110,12 +110,52 @@ def test_non_string_uid_is_rejected(
     def verify_token(token: str, *, app: App) -> dict[str, object]:
         assert token == "malformed-claims-token"
         assert app is firebase_app
-        return {"uid": 123}
+        return {"uid": 123, "email": "person@example.com"}
 
     monkeypatch.setattr(firebase_auth, "verify_id_token", verify_token)
 
     with pytest.raises(HTTPException) as captured:
         get_authenticated_user(_authorization("malformed-claims-token"))
+
+    _assert_unauthorized(captured.value)
+
+
+def test_missing_email_is_rejected(
+    monkeypatch: pytest.MonkeyPatch,
+    firebase_app: App,
+) -> None:
+    """Reject verified claims that do not contain the required email."""
+    _use_firebase_app(monkeypatch, firebase_app)
+
+    def verify_token(token: str, *, app: App) -> dict[str, object]:
+        assert token == "missing-email-token"
+        assert app is firebase_app
+        return {"uid": "firebase-user-123"}
+
+    monkeypatch.setattr(firebase_auth, "verify_id_token", verify_token)
+
+    with pytest.raises(HTTPException) as captured:
+        get_authenticated_user(_authorization("missing-email-token"))
+
+    _assert_unauthorized(captured.value)
+
+
+def test_invalid_email_is_rejected(
+    monkeypatch: pytest.MonkeyPatch,
+    firebase_app: App,
+) -> None:
+    """Reject verified claims whose email is not structurally valid."""
+    _use_firebase_app(monkeypatch, firebase_app)
+
+    def verify_token(token: str, *, app: App) -> dict[str, object]:
+        assert token == "invalid-email-token"
+        assert app is firebase_app
+        return {"uid": "firebase-user-123", "email": "not-an-email"}
+
+    monkeypatch.setattr(firebase_auth, "verify_id_token", verify_token)
+
+    with pytest.raises(HTTPException) as captured:
+        get_authenticated_user(_authorization("invalid-email-token"))
 
     _assert_unauthorized(captured.value)
 
@@ -130,10 +170,16 @@ def test_valid_token_returns_typed_principal(
     def verify_token(token: str, *, app: App) -> dict[str, object]:
         assert token == "valid-token"
         assert app is firebase_app
-        return {"uid": "firebase-user-123"}
+        return {
+            "uid": "firebase-user-123",
+            "email": "person@example.com",
+        }
 
     monkeypatch.setattr(firebase_auth, "verify_id_token", verify_token)
 
     principal = get_authenticated_user(_authorization("valid-token"))
 
-    assert principal == FirebasePrincipal(uid="firebase-user-123")
+    assert principal == FirebasePrincipal(
+        uid="firebase-user-123",
+        email="person@example.com",
+    )

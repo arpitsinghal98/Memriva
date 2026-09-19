@@ -5,7 +5,7 @@ from typing import Annotated
 from fastapi import Depends, HTTPException, status
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from firebase_admin import auth as firebase_auth
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, EmailStr
 
 from firebase import get_firebase_app
 
@@ -18,6 +18,7 @@ class _FirebaseTokenClaims(BaseModel):
     model_config = ConfigDict(extra="ignore", frozen=True, strict=True)
 
     uid: str
+    email: EmailStr
 
 
 class FirebasePrincipal(BaseModel):
@@ -26,6 +27,7 @@ class FirebasePrincipal(BaseModel):
     model_config = ConfigDict(frozen=True, strict=True)
 
     uid: str
+    email: EmailStr
 
 
 def _unauthorized() -> HTTPException:
@@ -43,7 +45,7 @@ def get_authenticated_user(
         Depends(_bearer_scheme),
     ],
 ) -> FirebasePrincipal:
-    """Verify the request's Firebase ID token and return its stable user ID."""
+    """Verify a Firebase ID token and return its stable identity details."""
     if credentials is None:
         raise _unauthorized()
 
@@ -57,4 +59,4 @@ def get_authenticated_user(
     except ValueError, firebase_auth.InvalidIdTokenError:
         raise _unauthorized() from None
 
-    return FirebasePrincipal(uid=claims.uid)
+    return FirebasePrincipal(uid=claims.uid, email=claims.email)
