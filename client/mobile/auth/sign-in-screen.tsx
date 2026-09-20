@@ -1,9 +1,11 @@
+import { Link } from 'expo-router';
 import { useState, type ReactElement } from 'react';
-import { H1, Paragraph, Text, YStack } from 'tamagui';
+import { Button, H1, Paragraph, Text, YStack } from 'tamagui';
 
 import { signInWithEmail } from './client';
+import { getSignInErrorMessage } from './firebase-errors';
+import type { SignInValues } from './schema';
 import { SignInForm } from './sign-in-form';
-import type { SignInValues } from './sign-in-schema';
 
 /** Composes the email form with Firebase authentication and visible failures. */
 export function SignInScreen(): ReactElement {
@@ -40,41 +42,11 @@ export function SignInScreen(): ReactElement {
         ) : null}
 
         <SignInForm onSubmit={handleSignIn} />
+
+        <Link asChild href="/signup">
+          <Button>Create account</Button>
+        </Link>
       </YStack>
     </YStack>
-  );
-}
-
-type FirebaseAuthError = Error & Readonly<{ code: string }>;
-
-function getSignInErrorMessage(error: unknown): string | null {
-  if (!isFirebaseAuthError(error)) {
-    return null;
-  }
-
-  switch (error.code) {
-    case 'auth/invalid-credential':
-    case 'auth/user-not-found':
-    case 'auth/wrong-password':
-      return 'The email or password is incorrect.';
-    case 'auth/invalid-email':
-      return 'Enter a valid email address.';
-    case 'auth/user-disabled':
-      return 'This account has been disabled.';
-    case 'auth/too-many-requests':
-      return 'Too many sign-in attempts. Please wait and try again.';
-    case 'auth/network-request-failed':
-      return 'Check your internet connection and try again.';
-    default:
-      return 'Firebase could not sign you in. Please try again.';
-  }
-}
-
-function isFirebaseAuthError(error: unknown): error is FirebaseAuthError {
-  return (
-    error instanceof Error &&
-    'code' in error &&
-    typeof error.code === 'string' &&
-    error.code.startsWith('auth/')
   );
 }

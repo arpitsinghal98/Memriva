@@ -3,7 +3,7 @@ import type { ReactElement } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { Button, Form, Input, Label, Text, YStack } from 'tamagui';
 
-import { signInSchema, type SignInValues } from './sign-in-schema';
+import { signInSchema, type SignInValues } from './schema';
 
 type SignInFormProps = Readonly<{
   onSubmit: (values: SignInValues) => Promise<void>;

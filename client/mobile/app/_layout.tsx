@@ -35,6 +35,7 @@ function RootNavigator(): ReactElement | null {
       <Stack screenOptions={{ headerShown: false }}>
         <Stack.Protected guard={authState.status === 'signedOut'}>
           <Stack.Screen name="index" />
+          <Stack.Screen name="signup" />
         </Stack.Protected>
         <Stack.Protected guard={authState.status === 'signedIn'}>
           <Stack.Screen name="home" />
