@@ -3,12 +3,22 @@
     "name": "Memriva",
     "slug": "memriva",
     "version": "1.0.0",
-    "platforms": ["ios"],
+    "scheme": "memriva",
+    "platforms": [
+      "ios"
+    ],
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
     "ios": {
       "supportsTablet": true
+    },
+    "plugins": [
+      "expo-router",
+      "expo-status-bar"
+    ],
+    "experiments": {
+      "typedRoutes": true
     }
   }
 }
