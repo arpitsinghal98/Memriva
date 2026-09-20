@@ -1,19 +1,16 @@
-import { StyleSheet, Text, View } from 'react-native';
+import type { ReactElement } from 'react';
+import { Text, YStack } from 'tamagui';
 
 /** Provides a temporary root route while the first product screen is designed. */
-export default function IndexScreen() {
+export default function IndexScreen(): ReactElement {
   return (
-    <View style={styles.container}>
+    <YStack
+      background="#F5EDE1"
+      flex={1}
+      items="center"
+      justify="center"
+    >
       <Text>Memriva</Text>
-    </View>
+    </YStack>
   );
 }
-
-const styles = StyleSheet.create({
-  container: {
-    alignItems: 'center',
-    backgroundColor: '#F5EDE1',
-    flex: 1,
-    justifyContent: 'center',
-  },
-});

@@ -5,6 +5,7 @@
   "dependencies": {
     "@react-native-firebase/app": "^26.4.0",
     "@react-native-firebase/auth": "^26.4.0",
+    "@tamagui/config": "^2.7.7",
     "expo": "~57.0.24",
     "expo-build-properties": "~57.0.21",
     "expo-constants": "~57.0.19",
@@ -14,7 +15,8 @@
     "react": "19.2.3",
     "react-native": "0.86.3",
     "react-native-safe-area-context": "~5.7.0",
-    "react-native-screens": "~4.26.0"
+    "react-native-screens": "~4.26.0",
+    "tamagui": "^2.7.7"
   },
   "devDependencies": {
     "@types/react": "~19.2.2",
