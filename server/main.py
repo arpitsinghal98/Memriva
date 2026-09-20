@@ -8,7 +8,7 @@ app = FastAPI(title="Memriva API")
 app.include_router(api_v1_router, prefix="/api/v1")
 
 
-@app.get("/health/live")
+@app.get("/health/live", operation_id="getLiveness")
 async def liveness() -> dict[str, str]:
     """Confirm that the API process is running."""
     return {"status": "ok"}

@@ -4,5 +4,5 @@ const expoConfig = require('eslint-config-expo/flat');
 
 module.exports = defineConfig([
   expoConfig,
-  globalIgnores(['.expo/**', 'dist/**']),
+  globalIgnores(['.expo/**', 'dist/**', 'api/generated/**']),
 ]);

@@ -25,6 +25,10 @@ function RootNavigator(): ReactElement | null {
     return null;
   }
 
+  if (authState.status === 'error') {
+    throw authState.error;
+  }
+
   return (
     <>
       <StatusBar style="dark" />

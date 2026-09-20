@@ -8,12 +8,14 @@ import {
   type ReactElement,
 } from 'react';
 
+import { provisionAccount, type Account } from '../api/account';
 import { subscribeToAuthState } from './client';
 
 export type AuthState =
   | Readonly<{ status: 'loading' }>
   | Readonly<{ status: 'signedOut' }>
-  | Readonly<{ status: 'signedIn'; user: User }>;
+  | Readonly<{ account: Account; status: 'signedIn'; user: User }>
+  | Readonly<{ error: Error; status: 'error' }>;
 
 const AuthContext = createContext<AuthState | undefined>(undefined);
 
@@ -21,13 +23,40 @@ const AuthContext = createContext<AuthState | undefined>(undefined);
 export function AuthProvider({ children }: PropsWithChildren): ReactElement {
   const [authState, setAuthState] = useState<AuthState>({ status: 'loading' });
 
-  useEffect(
-    () =>
-      subscribeToAuthState((user) => {
-        setAuthState(user === null ? { status: 'signedOut' } : { status: 'signedIn', user });
-      }),
-    [],
-  );
+  useEffect(() => {
+    let active = true;
+    let revision = 0;
+
+    const unsubscribe = subscribeToAuthState((user) => {
+      revision += 1;
+      const requestRevision = revision;
+
+      if (user === null) {
+        setAuthState({ status: 'signedOut' });
+        return;
+      }
+
+      setAuthState({ status: 'loading' });
+
+      void provisionAccount()
+        .then((account) => {
+          if (active && requestRevision === revision) {
+            setAuthState({ account, status: 'signedIn', user });
+          }
+        })
+        .catch((error: unknown) => {
+          if (active && requestRevision === revision) {
+            setAuthState({ error: normalizeError(error), status: 'error' });
+          }
+        });
+    });
+
+    return () => {
+      active = false;
+      revision += 1;
+      unsubscribe();
+    };
+  }, []);
 
   return <AuthContext.Provider value={authState}>{children}</AuthContext.Provider>;
 }
@@ -41,4 +70,12 @@ export function useAuth(): AuthState {
   }
 
   return authState;
+}
+
+function normalizeError(error: unknown): Error {
+  if (error instanceof Error) {
+    return error;
+  }
+
+  return new Error('Account provisioning failed with a non-Error value.', { cause: error });
 }

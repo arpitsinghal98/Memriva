@@ -26,7 +26,7 @@ class AccountResponse(BaseModel):
     updated_at: datetime
 
 
-@router.put("", response_model=AccountResponse)
+@router.put("", response_model=AccountResponse, operation_id="provisionAccount")
 async def provision_account(
     principal: Annotated[
         FirebasePrincipal,
