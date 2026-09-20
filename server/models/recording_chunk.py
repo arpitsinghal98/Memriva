@@ -79,6 +79,7 @@ class RecordingChunk(Base):
         ),
         nullable=False,
     )
+    media_type: Mapped[str] = MappedColumn[str](Text, nullable=False)
     storage_key: Mapped[str] = MappedColumn[str](Text, nullable=False)
     size_bytes: Mapped[int] = MappedColumn[int](BigInteger, nullable=False)
     duration_ms: Mapped[int] = MappedColumn[int](BigInteger, nullable=False)

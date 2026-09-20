@@ -44,7 +44,6 @@ class Recording(Base):
         server_default="Untitled recording",
     )
     timezone: Mapped[str] = MappedColumn[str](Text, nullable=False)
-    media_type: Mapped[str] = MappedColumn[str](Text, nullable=False)
     transcript_text: Mapped[str] = MappedColumn[str](
         Text,
         nullable=False,

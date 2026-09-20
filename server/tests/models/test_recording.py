@@ -39,7 +39,6 @@ def test_recording_model_has_required_lifecycle_fields() -> None:
     assert table.c.title.default is not None
     assert table.c.title.server_default is not None
     assert table.c.timezone.nullable is False
-    assert table.c.media_type.nullable is False
     assert table.c.transcript_text.nullable is False
     assert table.c.transcript_text.default is not None
     assert table.c.transcript_text.server_default is not None

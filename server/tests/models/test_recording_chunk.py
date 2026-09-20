@@ -47,6 +47,7 @@ def test_recording_chunk_model_tracks_external_audio_objects() -> None:
     assert table.c.device_type.nullable is False
     assert isinstance(device_type_column, Enum)
     assert device_type_column.enums == [device_type.value for device_type in DeviceType]
+    assert table.c.media_type.nullable is False
     assert table.c.storage_key.nullable is False
     assert table.c.size_bytes.nullable is False
     assert table.c.duration_ms.nullable is False
