@@ -1,6 +1,7 @@
 import {
   createUserWithEmailAndPassword,
   getAuth,
+  getIdToken,
   onAuthStateChanged,
   signInWithEmailAndPassword,
   signOut,
@@ -21,6 +22,17 @@ export type AuthStateListener = (user: User | null) => void;
  */
 export function subscribeToAuthState(listener: AuthStateListener): Unsubscribe {
   return onAuthStateChanged(firebaseAuth, listener);
+}
+
+/** Return a valid ID token for the current Firebase user. */
+export function getCurrentUserIdToken(): Promise<string> {
+  const user = firebaseAuth.currentUser;
+
+  if (user === null) {
+    throw new Error('A Firebase user is required to call the authenticated API.');
+  }
+
+  return getIdToken(user);
 }
 
 /**
