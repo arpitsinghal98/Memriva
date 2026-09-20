@@ -3,7 +3,10 @@
   "version": "1.0.0",
   "main": "expo-router/entry",
   "dependencies": {
+    "@react-native-firebase/app": "^26.4.0",
+    "@react-native-firebase/auth": "^26.4.0",
     "expo": "~57.0.24",
+    "expo-build-properties": "~57.0.21",
     "expo-constants": "~57.0.19",
     "expo-linking": "~57.0.10",
     "expo-router": "~57.0.22",
@@ -21,7 +24,7 @@
   },
   "scripts": {
     "start": "expo start",
-    "ios": "expo start --ios",
+    "ios": "expo run:ios",
     "typecheck": "tsc --noEmit",
     "lint": "eslint . --max-warnings=0",
     "check": "bun run typecheck && bun run lint"
