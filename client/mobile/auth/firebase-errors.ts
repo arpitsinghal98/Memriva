@@ -48,6 +48,22 @@ export function getSignUpErrorMessage(error: unknown): string | null {
   }
 }
 
+/** Return a user-facing verification failure or null for an unexpected error. */
+export function getEmailVerificationErrorMessage(error: unknown): string | null {
+  if (!isFirebaseAuthError(error)) {
+    return null;
+  }
+
+  switch (error.code) {
+    case 'auth/too-many-requests':
+      return 'Too many verification attempts. Please wait and try again.';
+    case 'auth/network-request-failed':
+      return 'Check your internet connection and try again.';
+    default:
+      return 'Firebase could not verify your email. Please try again.';
+  }
+}
+
 function isFirebaseAuthError(error: unknown): error is FirebaseAuthError {
   return (
     error instanceof Error &&

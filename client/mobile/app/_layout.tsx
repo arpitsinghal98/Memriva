@@ -37,6 +37,9 @@ function RootNavigator(): ReactElement | null {
           <Stack.Screen name="index" />
           <Stack.Screen name="signup" />
         </Stack.Protected>
+        <Stack.Protected guard={authState.status === 'verificationRequired'}>
+          <Stack.Screen name="verify-email" />
+        </Stack.Protected>
         <Stack.Protected guard={authState.status === 'signedIn'}>
           <Stack.Screen name="home" />
         </Stack.Protected>

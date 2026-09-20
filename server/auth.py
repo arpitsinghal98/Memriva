@@ -19,6 +19,7 @@ class _FirebaseTokenClaims(BaseModel):
 
     uid: str
     email: EmailStr
+    email_verified: bool
 
 
 class FirebasePrincipal(BaseModel):
@@ -36,6 +37,14 @@ def _unauthorized() -> HTTPException:
         status_code=status.HTTP_401_UNAUTHORIZED,
         detail="Valid authentication credentials are required.",
         headers={"WWW-Authenticate": "Bearer"},
+    )
+
+
+def _email_verification_required() -> HTTPException:
+    """Reject a valid identity that has not verified its email address."""
+    return HTTPException(
+        status_code=status.HTTP_403_FORBIDDEN,
+        detail="Email verification is required.",
     )
 
 
@@ -58,5 +67,8 @@ def get_authenticated_user(
         )
     except ValueError, firebase_auth.InvalidIdTokenError:
         raise _unauthorized() from None
+
+    if not claims.email_verified:
+        raise _email_verification_required()
 
     return FirebasePrincipal(uid=claims.uid, email=claims.email)

@@ -110,7 +110,11 @@ def test_non_string_uid_is_rejected(
     def verify_token(token: str, *, app: App) -> dict[str, object]:
         assert token == "malformed-claims-token"
         assert app is firebase_app
-        return {"uid": 123, "email": "person@example.com"}
+        return {
+            "uid": 123,
+            "email": "person@example.com",
+            "email_verified": True,
+        }
 
     monkeypatch.setattr(firebase_auth, "verify_id_token", verify_token)
 
@@ -130,7 +134,7 @@ def test_missing_email_is_rejected(
     def verify_token(token: str, *, app: App) -> dict[str, object]:
         assert token == "missing-email-token"
         assert app is firebase_app
-        return {"uid": "firebase-user-123"}
+        return {"uid": "firebase-user-123", "email_verified": True}
 
     monkeypatch.setattr(firebase_auth, "verify_id_token", verify_token)
 
@@ -150,7 +154,11 @@ def test_invalid_email_is_rejected(
     def verify_token(token: str, *, app: App) -> dict[str, object]:
         assert token == "invalid-email-token"
         assert app is firebase_app
-        return {"uid": "firebase-user-123", "email": "not-an-email"}
+        return {
+            "uid": "firebase-user-123",
+            "email": "not-an-email",
+            "email_verified": True,
+        }
 
     monkeypatch.setattr(firebase_auth, "verify_id_token", verify_token)
 
@@ -158,6 +166,79 @@ def test_invalid_email_is_rejected(
         get_authenticated_user(_authorization("invalid-email-token"))
 
     _assert_unauthorized(captured.value)
+
+
+def test_missing_email_verification_claim_is_rejected(
+    monkeypatch: pytest.MonkeyPatch,
+    firebase_app: App,
+) -> None:
+    """Reject verified claims that omit the required verification state."""
+    _use_firebase_app(monkeypatch, firebase_app)
+
+    def verify_token(token: str, *, app: App) -> dict[str, object]:
+        assert token == "missing-email-verification-token"
+        assert app is firebase_app
+        return {
+            "uid": "firebase-user-123",
+            "email": "person@example.com",
+        }
+
+    monkeypatch.setattr(firebase_auth, "verify_id_token", verify_token)
+
+    with pytest.raises(HTTPException) as captured:
+        get_authenticated_user(_authorization("missing-email-verification-token"))
+
+    _assert_unauthorized(captured.value)
+
+
+def test_non_boolean_email_verification_claim_is_rejected(
+    monkeypatch: pytest.MonkeyPatch,
+    firebase_app: App,
+) -> None:
+    """Reject a verification claim that is not a strict boolean."""
+    _use_firebase_app(monkeypatch, firebase_app)
+
+    def verify_token(token: str, *, app: App) -> dict[str, object]:
+        assert token == "malformed-email-verification-token"
+        assert app is firebase_app
+        return {
+            "uid": "firebase-user-123",
+            "email": "person@example.com",
+            "email_verified": "true",
+        }
+
+    monkeypatch.setattr(firebase_auth, "verify_id_token", verify_token)
+
+    with pytest.raises(HTTPException) as captured:
+        get_authenticated_user(_authorization("malformed-email-verification-token"))
+
+    _assert_unauthorized(captured.value)
+
+
+def test_unverified_email_is_forbidden(
+    monkeypatch: pytest.MonkeyPatch,
+    firebase_app: App,
+) -> None:
+    """Forbid a valid Firebase identity whose email is not verified."""
+    _use_firebase_app(monkeypatch, firebase_app)
+
+    def verify_token(token: str, *, app: App) -> dict[str, object]:
+        assert token == "unverified-email-token"
+        assert app is firebase_app
+        return {
+            "uid": "firebase-user-123",
+            "email": "person@example.com",
+            "email_verified": False,
+        }
+
+    monkeypatch.setattr(firebase_auth, "verify_id_token", verify_token)
+
+    with pytest.raises(HTTPException) as captured:
+        get_authenticated_user(_authorization("unverified-email-token"))
+
+    assert captured.value.status_code == status.HTTP_403_FORBIDDEN
+    assert captured.value.detail == "Email verification is required."
+    assert captured.value.headers is None
 
 
 def test_valid_token_returns_typed_principal(
@@ -173,6 +254,7 @@ def test_valid_token_returns_typed_principal(
         return {
             "uid": "firebase-user-123",
             "email": "person@example.com",
+            "email_verified": True,
         }
 
     monkeypatch.setattr(firebase_auth, "verify_id_token", verify_token)

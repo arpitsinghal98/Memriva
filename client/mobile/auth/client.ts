@@ -3,6 +3,8 @@ import {
   getAuth,
   getIdToken,
   onAuthStateChanged,
+  reload,
+  sendEmailVerification,
   signInWithEmailAndPassword,
   signOut,
   type Auth,
@@ -26,13 +28,31 @@ export function subscribeToAuthState(listener: AuthStateListener): Unsubscribe {
 
 /** Return a valid ID token for the current Firebase user. */
 export function getCurrentUserIdToken(): Promise<string> {
-  const user = firebaseAuth.currentUser;
+  return getIdToken(requireCurrentUser());
+}
 
-  if (user === null) {
-    throw new Error('A Firebase user is required to call the authenticated API.');
+/** Send a verification email to the current Firebase user. */
+export function sendCurrentUserEmailVerification(): Promise<void> {
+  return sendEmailVerification(requireCurrentUser());
+}
+
+/** Reload and return the authoritative current Firebase user. */
+export async function refreshCurrentUserEmailVerification(): Promise<User> {
+  const user = requireCurrentUser();
+
+  await reload(user);
+
+  const refreshedUser = requireCurrentUser();
+
+  if (refreshedUser.uid !== user.uid) {
+    throw new Error('The Firebase user changed while email verification was refreshing.');
   }
 
-  return getIdToken(user);
+  if (refreshedUser.emailVerified) {
+    await getIdToken(refreshedUser, true);
+  }
+
+  return refreshedUser;
 }
 
 /**
@@ -57,4 +77,14 @@ export function signInWithEmail(email: string, password: string): Promise<UserCr
 /** Sign out the currently authenticated Firebase user. */
 export function signOutCurrentUser(): Promise<void> {
   return signOut(firebaseAuth);
+}
+
+function requireCurrentUser(): User {
+  const user = firebaseAuth.currentUser;
+
+  if (user === null) {
+    throw new Error('An authenticated Firebase user is required.');
+  }
+
+  return user;
 }

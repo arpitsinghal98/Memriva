@@ -9,11 +9,16 @@ import {
 } from 'react';
 
 import { provisionAccount, type Account } from '../api/account';
-import { subscribeToAuthState } from './client';
+import { refreshCurrentUserEmailVerification, subscribeToAuthState } from './client';
 
 export type AuthState =
   | Readonly<{ status: 'loading' }>
   | Readonly<{ status: 'signedOut' }>
+  | Readonly<{
+      checkEmailVerification: () => Promise<boolean>;
+      status: 'verificationRequired';
+      user: User;
+    }>
   | Readonly<{ account: Account; status: 'signedIn'; user: User }>
   | Readonly<{ error: Error; status: 'error' }>;
 
@@ -27,15 +32,7 @@ export function AuthProvider({ children }: PropsWithChildren): ReactElement {
     let active = true;
     let revision = 0;
 
-    const unsubscribe = subscribeToAuthState((user) => {
-      revision += 1;
-      const requestRevision = revision;
-
-      if (user === null) {
-        setAuthState({ status: 'signedOut' });
-        return;
-      }
-
+    function provisionVerifiedUser(user: User, requestRevision: number): void {
       setAuthState({ status: 'loading' });
 
       void provisionAccount()
@@ -49,6 +46,41 @@ export function AuthProvider({ children }: PropsWithChildren): ReactElement {
             setAuthState({ error: normalizeError(error), status: 'error' });
           }
         });
+    }
+
+    async function checkEmailVerification(requestRevision: number): Promise<boolean> {
+      const refreshedUser = await refreshCurrentUserEmailVerification();
+
+      if (!refreshedUser.emailVerified) {
+        return false;
+      }
+
+      if (active && requestRevision === revision) {
+        provisionVerifiedUser(refreshedUser, requestRevision);
+      }
+
+      return true;
+    }
+
+    const unsubscribe = subscribeToAuthState((user) => {
+      revision += 1;
+      const requestRevision = revision;
+
+      if (user === null) {
+        setAuthState({ status: 'signedOut' });
+        return;
+      }
+
+      if (!user.emailVerified) {
+        setAuthState({
+          checkEmailVerification: () => checkEmailVerification(requestRevision),
+          status: 'verificationRequired',
+          user,
+        });
+        return;
+      }
+
+      provisionVerifiedUser(user, requestRevision);
     });
 
     return () => {
