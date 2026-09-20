@@ -1,12 +1,14 @@
 """Define metadata for audio chunks stored outside Postgres."""
 
 from datetime import datetime
+from enum import StrEnum
 from uuid import UUID, uuid7
 
 from sqlalchemy import (
     BigInteger,
     CheckConstraint,
     DateTime,
+    Enum,
     ForeignKey,
     Integer,
     Text,
@@ -17,6 +19,12 @@ from sqlalchemy import (
 from sqlalchemy.orm import Mapped, MappedColumn
 
 from models.base import Base
+
+
+class DeviceType(StrEnum):
+    """Identify the client device type that captured an audio chunk."""
+
+    IPHONE = "iphone"
 
 
 class RecordingChunk(Base):
@@ -58,6 +66,19 @@ class RecordingChunk(Base):
         nullable=False,
     )
     sequence_number: Mapped[int] = MappedColumn[int](Integer, nullable=False)
+    device_type: Mapped[DeviceType] = MappedColumn[DeviceType](
+        Enum(
+            DeviceType,
+            name="recording_chunk_device_type",
+            native_enum=False,
+            create_constraint=True,
+            validate_strings=True,
+            values_callable=lambda device_types: [
+                device_type.value for device_type in device_types
+            ],
+        ),
+        nullable=False,
+    )
     storage_key: Mapped[str] = MappedColumn[str](Text, nullable=False)
     size_bytes: Mapped[int] = MappedColumn[int](BigInteger, nullable=False)
     duration_ms: Mapped[int] = MappedColumn[int](BigInteger, nullable=False)

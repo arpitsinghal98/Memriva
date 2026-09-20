@@ -34,7 +34,11 @@ def test_recording_model_has_required_lifecycle_fields() -> None:
     assert table.name == "recordings"
     assert table.c.id.primary_key is True
     assert table.c.id.default is not None
-    assert table.c.memory_id.nullable is False
+    assert table.c.user_id.nullable is False
+    assert table.c.title.nullable is False
+    assert table.c.title.default is not None
+    assert table.c.title.server_default is not None
+    assert table.c.timezone.nullable is False
     assert table.c.media_type.nullable is False
     assert table.c.transcript_text.nullable is False
     assert table.c.transcript_text.default is not None
@@ -53,5 +57,5 @@ def test_recording_model_has_required_lifecycle_fields() -> None:
     assert table.c.failure_reason.nullable is True
     assert table.c.created_at.nullable is False
     assert table.c.updated_at.nullable is False
-    assert foreign_keys == {"memories.id": "CASCADE"}
-    assert index_names == {"ix_recordings_memory_id"}
+    assert foreign_keys == {"users.id": "CASCADE"}
+    assert index_names == {"ix_recordings_user_id"}

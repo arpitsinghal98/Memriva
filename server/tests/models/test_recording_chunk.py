@@ -1,8 +1,19 @@
 """Test the Memriva recording chunk ORM model definition."""
 
-from sqlalchemy import CheckConstraint, ForeignKeyConstraint, Table, UniqueConstraint
+from sqlalchemy import (
+    CheckConstraint,
+    Enum,
+    ForeignKeyConstraint,
+    Table,
+    UniqueConstraint,
+)
 
-from models import RecordingChunk
+from models import DeviceType, RecordingChunk
+
+
+def test_device_type_defines_supported_recording_clients() -> None:
+    """Keep persisted recording-device values explicit and stable."""
+    assert [device_type.value for device_type in DeviceType] == ["iphone"]
 
 
 def test_recording_chunk_model_tracks_external_audio_objects() -> None:
@@ -26,12 +37,16 @@ def test_recording_chunk_model_tracks_external_audio_objects() -> None:
         for constraint in table.constraints
         if isinstance(constraint, CheckConstraint)
     }
+    device_type_column = table.c.device_type.type
 
     assert table.name == "recording_chunks"
     assert table.c.id.primary_key is True
     assert table.c.id.default is not None
     assert table.c.recording_id.nullable is False
     assert table.c.sequence_number.nullable is False
+    assert table.c.device_type.nullable is False
+    assert isinstance(device_type_column, Enum)
+    assert device_type_column.enums == [device_type.value for device_type in DeviceType]
     assert table.c.storage_key.nullable is False
     assert table.c.size_bytes.nullable is False
     assert table.c.duration_ms.nullable is False
@@ -50,4 +65,5 @@ def test_recording_chunk_model_tracks_external_audio_objects() -> None:
         "ck_recording_chunks_duration_ms_positive",
         "ck_recording_chunks_sequence_number_nonnegative",
         "ck_recording_chunks_size_bytes_positive",
+        "recording_chunk_device_type",
     }

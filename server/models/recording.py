@@ -22,21 +22,28 @@ class RecordingStatus(StrEnum):
 
 
 class Recording(Base):
-    """Track one audio source attached to a user-owned memory."""
+    """Track one user-owned audio recording and its generated transcript."""
 
     __tablename__ = "recordings"
-    __table_args__ = (Index("ix_recordings_memory_id", "memory_id"),)
+    __table_args__ = (Index("ix_recordings_user_id", "user_id"),)
 
     id: Mapped[UUID] = MappedColumn[UUID](
         Uuid(as_uuid=True),
         primary_key=True,
         default=uuid7,
     )
-    memory_id: Mapped[UUID] = MappedColumn[UUID](
+    user_id: Mapped[UUID] = MappedColumn[UUID](
         Uuid(as_uuid=True),
-        ForeignKey("memories.id", ondelete="CASCADE"),
+        ForeignKey("users.id", ondelete="CASCADE"),
         nullable=False,
     )
+    title: Mapped[str] = MappedColumn[str](
+        Text,
+        nullable=False,
+        default="Untitled recording",
+        server_default="Untitled recording",
+    )
+    timezone: Mapped[str] = MappedColumn[str](Text, nullable=False)
     media_type: Mapped[str] = MappedColumn[str](Text, nullable=False)
     transcript_text: Mapped[str] = MappedColumn[str](
         Text,
