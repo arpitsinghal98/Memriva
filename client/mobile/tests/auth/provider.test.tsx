@@ -6,6 +6,7 @@ import { Text } from 'react-native';
 import { provisionAccount, type Account } from '../../api/account';
 import {
   refreshCurrentUserEmailVerification,
+  refreshCurrentUserIdToken,
   subscribeToAuthState,
   type AuthStateListener,
 } from '../../auth/client';
@@ -17,11 +18,13 @@ jest.mock('../../api/account', () => ({
 
 jest.mock('../../auth/client', () => ({
   refreshCurrentUserEmailVerification: jest.fn(),
+  refreshCurrentUserIdToken: jest.fn(),
   subscribeToAuthState: jest.fn(),
 }));
 
 const mockProvisionAccount = jest.mocked(provisionAccount);
 const mockRefreshEmailVerification = jest.mocked(refreshCurrentUserEmailVerification);
+const mockRefreshIdToken = jest.mocked(refreshCurrentUserIdToken);
 const mockSubscribeToAuthState = jest.mocked(subscribeToAuthState);
 
 const account: Account = {
@@ -39,6 +42,7 @@ beforeEach(() => {
   authListener = undefined;
   observedAuthState = undefined;
   unsubscribe = jest.fn();
+  mockRefreshIdToken.mockResolvedValue('fresh-id-token');
 
   mockSubscribeToAuthState.mockImplementation((listener) => {
     authListener = listener;
@@ -76,7 +80,11 @@ test('provisions a verified user before entering the signed-in state', async () 
   expect(screen.getByText('loading')).toBeTruthy();
   await act(async () => provisioning.resolve(account));
   await waitFor(() => expect(screen.getByText('signedIn')).toBeTruthy());
+  expect(mockRefreshIdToken).toHaveBeenCalledTimes(1);
   expect(mockProvisionAccount).toHaveBeenCalledTimes(1);
+  expect(mockRefreshIdToken.mock.invocationCallOrder[0]).toBeLessThan(
+    mockProvisionAccount.mock.invocationCallOrder[0],
+  );
 });
 
 test('exposes an account-provisioning Error without swallowing it', async () => {

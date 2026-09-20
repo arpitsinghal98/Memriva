@@ -9,7 +9,11 @@ import {
 } from 'react';
 
 import { provisionAccount, type Account } from '../api/account';
-import { refreshCurrentUserEmailVerification, subscribeToAuthState } from './client';
+import {
+  refreshCurrentUserEmailVerification,
+  refreshCurrentUserIdToken,
+  subscribeToAuthState,
+} from './client';
 
 export type AuthState =
   | Readonly<{ status: 'loading' }>
@@ -35,7 +39,8 @@ export function AuthProvider({ children }: PropsWithChildren): ReactElement {
     function provisionVerifiedUser(user: User, requestRevision: number): void {
       setAuthState({ status: 'loading' });
 
-      void provisionAccount()
+      void refreshCurrentUserIdToken()
+        .then(() => provisionAccount())
         .then((account) => {
           if (active && requestRevision === revision) {
             setAuthState({ account, status: 'signedIn', user });

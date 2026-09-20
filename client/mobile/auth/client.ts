@@ -31,6 +31,11 @@ export function getCurrentUserIdToken(): Promise<string> {
   return getIdToken(requireCurrentUser());
 }
 
+/** Refresh and return the current user's ID token with the latest Firebase claims. */
+export function refreshCurrentUserIdToken(): Promise<string> {
+  return getIdToken(requireCurrentUser(), true);
+}
+
 /** Send a verification email to the current Firebase user. */
 export function sendCurrentUserEmailVerification(): Promise<void> {
   return sendEmailVerification(requireCurrentUser());
@@ -46,10 +51,6 @@ export async function refreshCurrentUserEmailVerification(): Promise<User> {
 
   if (refreshedUser.uid !== user.uid) {
     throw new Error('The Firebase user changed while email verification was refreshing.');
-  }
-
-  if (refreshedUser.emailVerified) {
-    await getIdToken(refreshedUser, true);
   }
 
   return refreshedUser;
