@@ -5,6 +5,7 @@ description = "Memriva's FastAPI backend"
 readme = "README.md"
 requires-python = ">=3.14"
 dependencies = [
+    "alembic>=1.20.1",
     "email-validator>=2.3.0",
     "fastapi>=0.162.0",
     "firebase-admin>=7.7.0",
