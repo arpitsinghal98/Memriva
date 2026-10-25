@@ -5,6 +5,8 @@ from typing import Literal
 from fastapi import FastAPI
 from pydantic import BaseModel, ConfigDict
 
+from api.v1 import router as v1_router
+
 
 class HealthResponse(BaseModel):
     """Describe the response returned by the health endpoint."""
@@ -15,6 +17,7 @@ class HealthResponse(BaseModel):
 
 
 app = FastAPI(title="Memriva API")
+app.include_router(v1_router, prefix="/v1")
 
 
 @app.get("/health", response_model=HealthResponse, tags=["system"])
