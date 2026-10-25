@@ -1,0 +1,34 @@
+{
+  "expo": {
+    "name": "Memriva",
+    "slug": "memriva",
+    "version": "1.0.0",
+    "platforms": [
+      "ios"
+    ],
+    "orientation": "portrait",
+    "scheme": "memriva",
+    "userInterfaceStyle": "automatic",
+    "ios": {
+      "bundleIdentifier": "com.memriva.app",
+      "googleServicesFile": "./GoogleService-Info.plist"
+    },
+    "plugins": [
+      "expo-router",
+      "@react-native-firebase/app",
+      "@react-native-firebase/auth",
+      [
+        "expo-build-properties",
+        {
+          "ios": {
+            "useFrameworks": "dynamic"
+          }
+        }
+      ],
+      "react-native-nitro-google-signin"
+    ],
+    "experiments": {
+      "typedRoutes": true
+    }
+  }
+}
