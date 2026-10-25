@@ -1,6 +1,5 @@
 import {
   getAuth,
-  getIdToken,
   GoogleAuthProvider,
   signInWithCredential,
   type User,
@@ -16,7 +15,6 @@ GoogleOneTapSignIn.configure({ webClientId: 'autoDetect' });
 /** Describe a completed Firebase session created from a Google account. */
 export type GoogleAuthenticatedSession = Readonly<{
   status: 'authenticated';
-  firebaseIdToken: string;
   user: User;
 }>;
 
@@ -33,8 +31,8 @@ export type GoogleAuthenticationResult =
 /**
  * Authenticate the user with Google and establish a Firebase session.
  *
- * The Google ID token is exchanged locally for a Firebase credential. The
- * returned Firebase ID token is the token Memriva sends to its backend.
+ * The Google ID token is exchanged locally for a Firebase credential. Session
+ * restoration obtains the Firebase ID token used by the Memriva backend.
  * SDK and configuration failures are deliberately allowed to propagate.
  */
 export async function signInWithGoogle(): Promise<GoogleAuthenticationResult> {
@@ -57,11 +55,9 @@ export async function signInWithGoogle(): Promise<GoogleAuthenticationResult> {
     getAuth(),
     firebaseCredential,
   );
-  const firebaseIdToken = await getIdToken(firebaseUserCredential.user);
 
   return {
     status: 'authenticated',
-    firebaseIdToken,
     user: firebaseUserCredential.user,
   };
 }

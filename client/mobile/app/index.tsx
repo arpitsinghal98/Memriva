@@ -1,56 +1,17 @@
-import { useCallback, useState } from 'react';
 import { StatusBar } from 'expo-status-bar';
 import { GoogleSignInButton } from 'react-native-nitro-google-signin';
 import { H1, Paragraph, YStack } from 'tamagui';
 
-import { synchronizeAccount, type Account } from '../api/account';
-import { signInWithGoogle } from '../auth/google';
-
-type AuthenticationState =
-  | Readonly<{ status: 'idle' }>
-  | Readonly<{ status: 'signingIn' }>
-  | Readonly<{ status: 'synchronizingAccount' }>
-  | Readonly<{ status: 'authenticated'; account: Account }>
-  | Readonly<{ status: 'error'; message: string }>;
-
-/** Convert an unknown SDK failure into a visible diagnostic message. */
-function getAuthenticationErrorMessage(error: unknown): string {
-  return error instanceof Error
-    ? error.message
-    : 'Google authentication failed with an unknown error.';
-}
+import { useAuthentication } from '../auth/use-authentication';
 
 /** Render Memriva's Google authentication entry screen. */
 export default function IndexScreen() {
-  const [authenticationState, setAuthenticationState] =
-    useState<AuthenticationState>({ status: 'idle' });
-
-  const handleGoogleSignIn = useCallback(async (): Promise<void> => {
-    setAuthenticationState({ status: 'signingIn' });
-
-    try {
-      const result = await signInWithGoogle();
-
-      if (result.status === 'cancelled') {
-        setAuthenticationState({ status: 'idle' });
-        return;
-      }
-
-      setAuthenticationState({ status: 'synchronizingAccount' });
-      const account = await synchronizeAccount(result.firebaseIdToken);
-      setAuthenticationState({ status: 'authenticated', account });
-    } catch (error: unknown) {
-      console.error('Google authentication failed.', error);
-      setAuthenticationState({
-        status: 'error',
-        message: getAuthenticationErrorMessage(error),
-      });
-    }
-  }, []);
-
-  const isLoading =
+  const authentication = useAuthentication();
+  const authenticationState = authentication.state;
+  const showSignInButton =
+    authenticationState.status === 'idle' ||
     authenticationState.status === 'signingIn' ||
-    authenticationState.status === 'synchronizingAccount';
+    authenticationState.status === 'error';
 
   return (
     <YStack
@@ -69,15 +30,23 @@ export default function IndexScreen() {
         </Paragraph>
       </YStack>
 
-      <GoogleSignInButton
-        accessibilityLabel="Continue with Google"
-        colorScheme="light"
-        disabled={isLoading}
-        loading={isLoading}
-        onPress={handleGoogleSignIn}
-        signInBehavior="none"
-        size="wide"
-      />
+      {showSignInButton ? (
+        <GoogleSignInButton
+          accessibilityLabel="Continue with Google"
+          colorScheme="light"
+          disabled={authentication.isLoading}
+          loading={authentication.isLoading}
+          onPress={authentication.signIn}
+          signInBehavior="none"
+          size="wide"
+        />
+      ) : null}
+
+      {authenticationState.status === 'restoringSession' ? (
+        <Paragraph color="#57544D" mt="5" text="center">
+          Restoring your session…
+        </Paragraph>
+      ) : null}
 
       {authenticationState.status === 'synchronizingAccount' ? (
         <Paragraph color="#57544D" mt="5" text="center">
