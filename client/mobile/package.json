@@ -5,6 +5,7 @@
   "dependencies": {
     "@react-native-firebase/app": "^27.1.0",
     "@react-native-firebase/auth": "^27.1.0",
+    "@tamagui/config": "^3.1.4",
     "expo": "~58.0.19",
     "expo-linking": "~58.0.14",
     "expo-router": "~58.0.26",
@@ -14,7 +15,9 @@
     "react-native-nitro-google-signin": "^2.3.0",
     "react-native-nitro-modules": "^0.37.1",
     "react-native-safe-area-context": "~5.10.1",
-    "react-native-screens": "~4.30.0"
+    "react-native-screens": "~4.30.0",
+    "tamagui": "^3.1.4",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@types/react": "~19.3.0",
