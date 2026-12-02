@@ -1,0 +1,9 @@
+repos:
+  - repo: local
+    hooks:
+      - id: backend-checks
+        name: Backend quality checks
+        entry: sh server/check.sh
+        language: unsupported
+        files: '^(server/|\.pre-commit-config\.yaml$|\.github/workflows/backend-checks\.yml$)'
+        pass_filenames: false

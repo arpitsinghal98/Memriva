@@ -22,11 +22,20 @@ Run the API:
 uv run uvicorn main:app --reload
 ```
 
-Run all quality checks:
+From the repository root, install the backend pre-commit hook once per checkout:
 
 ```bash
-uv run ruff format --check .
-uv run ruff check .
-uv run ty check
-uv run pytest
+uv run --locked --project server pre-commit install
 ```
+
+The hook runs Ruff lint and formatting, type checking, and tests with the
+coverage threshold when a commit touches the backend. GitHub Actions runs the
+same checks for pull requests targeting `main` and pushes to `main`.
+
+Run the checks manually from the repository root:
+
+```bash
+sh server/check.sh
+```
+
+The test command supplies placeholder settings for Firebase and Neon.
