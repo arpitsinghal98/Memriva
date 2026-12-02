@@ -1,19 +1,12 @@
-"""Test Memriva's SQLAlchemy model definitions."""
+"""Test the Memriva user model."""
 
 from typing import cast
 from uuid import uuid7
 
 from sqlalchemy import DateTime, Table, Text, Uuid
-from sqlalchemy.orm import DeclarativeBase
 from sqlalchemy.sql.schema import CallableColumnDefault
 
-from models import Base, User
-
-
-def test_model_base_starts_without_tables() -> None:
-    """Provide one shared metadata registry for all application models."""
-    assert issubclass(Base, DeclarativeBase)
-    assert set(Base.metadata.tables) == {"users"}
+from models import User
 
 
 def test_user_model_defines_identity_and_profile_columns() -> None:
