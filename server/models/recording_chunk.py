@@ -68,9 +68,7 @@ class RecordingChunk(Base):
     )
     sequence_number: Mapped[int] = mapped_column(nullable=False)
     device_type: Mapped[str] = mapped_column(Text, nullable=False)
-    media_type: Mapped[str] = mapped_column(Text, nullable=False)
     storage_key: Mapped[str] = mapped_column(Text, nullable=False)
-    content_checksum: Mapped[str] = mapped_column(Text, nullable=False)
     duration_ms: Mapped[int] = mapped_column(nullable=False)
     status: Mapped[RecordingChunkStatus] = mapped_column(
         Enum(
