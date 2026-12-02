@@ -31,7 +31,9 @@ def test_recording_chunk_identifies_one_ordered_clip_per_recording() -> None:
         if isinstance(constraint, UniqueConstraint)
     ] == [["recording_id", "sequence_number"]]
 
-    for column_name in ("device_type", "media_type", "storage_key", "content_checksum"):
+    assert "media_type" not in table.c
+    assert "content_checksum" not in table.c
+    for column_name in ("device_type", "storage_key"):
         column = table.c[column_name]
         assert isinstance(column.type, Text)
         assert not column.nullable
