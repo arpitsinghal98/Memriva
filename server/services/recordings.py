@@ -1,6 +1,6 @@
 """Coordinate recording operations for authenticated Memriva accounts."""
 
-from datetime import datetime
+from datetime import UTC, datetime
 from uuid import UUID
 
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -13,15 +13,14 @@ async def start_recording(
     session: AsyncSession,
     *,
     user_id: UUID,
-    started_at: datetime,
     timezone: str,
     title: str | None,
 ) -> Recording:
-    """Start a recording for the account resolved by the API."""
+    """Start a recording for the account and set its server-side UTC time."""
     recording = await create_recording(
         session,
         user_id=user_id,
-        started_at=started_at,
+        started_at=datetime.now(UTC),
         timezone=timezone,
         title=title,
     )
