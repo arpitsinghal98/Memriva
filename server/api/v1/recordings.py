@@ -1,6 +1,5 @@
 """Define version-one recording API contracts."""
 
-from datetime import UTC, datetime
 from typing import Annotated
 from uuid import UUID
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
@@ -43,11 +42,6 @@ class RecordingResponse(BaseModel):
     id: UUID
 
 
-async def _get_start_request_time() -> datetime:
-    """Capture the server time before resolving the recording owner."""
-    return datetime.now(UTC)
-
-
 @router.post(
     "",
     response_model=RecordingResponse,
@@ -57,7 +51,6 @@ async def _get_start_request_time() -> datetime:
 )
 async def create_recording_session(
     request: RecordingRequest,
-    started_at: Annotated[datetime, Depends(_get_start_request_time)],
     user_id: Annotated[UUID, Depends(get_current_user_id)],
     session: Annotated[AsyncSession, Depends(get_database_session)],
 ) -> RecordingResponse:
@@ -65,7 +58,6 @@ async def create_recording_session(
     recording = await start_recording(
         session,
         user_id=user_id,
-        started_at=started_at,
         timezone=request.timezone,
         title=request.title,
     )

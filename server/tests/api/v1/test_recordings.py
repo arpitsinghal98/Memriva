@@ -10,8 +10,8 @@ from fastapi.testclient import TestClient
 from sqlalchemy.exc import OperationalError
 from sqlalchemy.ext.asyncio import AsyncSession
 
-import api.v1.recordings as recordings_api
 import auth.dependencies as auth_dependencies
+import services.recordings as recording_service
 from auth import AuthenticatedIdentity, InvalidAuthenticationTokenError
 from database import get_database_session
 from main import app
@@ -55,11 +55,11 @@ def test_start_recording_creates_session_for_verified_user(
     started_at = datetime(2026, 12, 2, 17, tzinfo=UTC)
     clock = MagicMock(spec=datetime)
     clock.now.return_value = started_at
-    monkeypatch.setattr(recordings_api, "datetime", clock)
+    monkeypatch.setattr(recording_service, "datetime", clock)
     owner = cast(User, session_mock.scalar.return_value)
 
     async def lookup_owner(_statement: object) -> User:
-        clock.now.assert_called_once_with(UTC)
+        clock.now.assert_not_called()
         return owner
 
     session_mock.scalar.side_effect = lookup_owner
